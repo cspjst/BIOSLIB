@@ -14,5 +14,7 @@ Inspired by David Jurgens' [HelpPC Reference Library](https://noami.us/helppc/in
 
 > [!NOTE]
 > I write my own code and use Claude to automate the test harnesses
+>
+> How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)
 
 *N.B.* Implemented on an ad hoc basis as the need(s) arise:
