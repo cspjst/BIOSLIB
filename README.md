@@ -8,7 +8,10 @@
 
 © Jeremy Simon Thornton 2024   v 0.9.1
 ```
-A retro programming library to make life easier using the BIOS functions of PC, XT, AT, et al. (and their clones).
+# BIOSLIB
+C99/8086 library for the PC BIOS services: video, keyboard, clock and memory.
+
+Part of RETROLIB: C99 and 8086 assembly for the 16-bit IBM PC, XT, AT and clones, built with Open Watcom (large model).
 
 Inspired by David Jurgens' [HelpPC Reference Library](https://noami.us/helppc/index.html) and my desire to practice 8086 assembly language like it was 1986 :)
 
