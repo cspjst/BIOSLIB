@@ -20,4 +20,7 @@ Inspired by David Jurgens' [HelpPC Reference Library](https://noami.us/helppc/in
 >
 > How I work with Claude, and what it may do here: [claude/claude-agreement.md](claude/claude-agreement.md)
 
-*N.B.* Implemented on an ad hoc basis as the need(s) arise:
+## Progress...
+N.B. Implemented on an ad hoc basis as the need(s) arise:
+
+Please see the header files.
