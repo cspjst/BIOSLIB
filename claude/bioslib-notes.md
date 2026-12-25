@@ -4,7 +4,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 
 ## Audit (24 Dec 2026)
 
-Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); uncommitted until Jeremy reviews it.
+Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); committed 25 Dec.
 - historiography started: chapter 1, a reconstruction
 - README: Jeremy's GitHub edit of README.md (0dd86eb, the Progress section) moved into README.md.in, which had fallen behind; the Claude note updated to the current wording; Dependencies: None; the banner's copyright line normalised, year 2024 kept
 - `MAKE_LIB` is an option, default ON as before
