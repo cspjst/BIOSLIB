@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "bios_version.h"
 
 unsigned int bios_version() {

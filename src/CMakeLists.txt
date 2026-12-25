@@ -48,7 +48,7 @@ configure_file(
 )
 
 # Build mode options
-set(MAKE_LIB ON)  # Comment out to build TEST.exe only
+option(MAKE_LIB "Build BIOS.lib, and link TEST.exe against it" ON)  # or cmake -D MAKE_LIB=ON/OFF
 
 if(MAKE_LIB)
     # BIOS.LIB from library code; TEST.exe gets BIOS code only via the lib

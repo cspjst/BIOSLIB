@@ -20,18 +20,18 @@
 * @see bios_video_services_constants.h enum type
 */
 void  bios_set_video_mode(uint8_t mode) {
-	__asm {
-		.8086
-		push    bp
-		push    ds
+    __asm {
+        .8086
+        push    bp
+        push    ds
 
-		mov     al, mode
-		mov		ah, BIOS_SET_VIDEO_MODE
-		int		BIOS_VIDEO_SERVICES
+        mov     al, mode
+        mov     ah, BIOS_SET_VIDEO_MODE
+        int     BIOS_VIDEO_SERVICES
 
-		pop 	ds
-		pop     bp
-	}
+        pop     ds
+        pop     bp
+    }
 }
 
 /**
@@ -42,21 +42,21 @@ void  bios_set_video_mode(uint8_t mode) {
  * DL = column
  * returns nothing
  * - positions relative to 0,0 origin
- * - 80x25 uses coordinates 0,0 to 24,79;	40x25 uses 0,0 to 24,39
+ * - 80x25 uses coordinates 0,0 to 24,79;   40x25 uses 0,0 to 24,39
  */
 void  bios_set_cursor_position(uint8_t x, uint8_t y) {
     __asm {
-  		.8086
+        .8086
         push    bp
-  		push    ds
+        push    ds
 
         mov     bh, 0
-  		mov     dl, x
+        mov     dl, x
         mov     dh, y
-  		mov		ah, BIOS_SET_CURSOR_POSITION
-  		int		BIOS_VIDEO_SERVICES
+        mov     ah, BIOS_SET_CURSOR_POSITION
+        int     BIOS_VIDEO_SERVICES
 
-  		pop 	ds
+        pop     ds
         pop     bp
     }
 }
@@ -64,33 +64,33 @@ void  bios_set_cursor_position(uint8_t x, uint8_t y) {
 /**
  * INT 10,6 - Scroll Window Up
  *  AH = 06
- *	AL = number of lines to scroll, previous lines are
- *	     blanked, if 0 or AL > screen size, window is blanked
- *	BH = attribute to be used on blank line
- *	CH = row of upper left corner of scroll window
- *	CL = column of upper left corner of scroll window
- *	DH = row of lower right corner of scroll window
- *	DL = column of lower right corner of scroll window
- *	returns nothing
+ *  AL = number of lines to scroll, previous lines are
+ *       blanked, if 0 or AL > screen size, window is blanked
+ *  BH = attribute to be used on blank line
+ *  CH = row of upper left corner of scroll window
+ *  CL = column of upper left corner of scroll window
+ *  DH = row of lower right corner of scroll window
+ *  DL = column of lower right corner of scroll window
+ *  returns nothing
  */
 void  bios_scroll_active_page_up(uint8_t nlines, uint8_t attr, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2) {
     __asm {
-  		.8086
+        .8086
         push    bp
-  		push    ds
+        push    ds
 
-  		mov		al, nlines
+        mov     al, nlines
         mov     bh, attr
         mov     cl, x1
         mov     ch, y1
         mov     dl, x2
         mov     dh, y2
-  		mov		ah, BIOS_SCROLL_ACTIVE_PAGE_UP
-  		int		BIOS_VIDEO_SERVICES
+        mov     ah, BIOS_SCROLL_ACTIVE_PAGE_UP
+        int     BIOS_VIDEO_SERVICES
 
-  		pop     ds
+        pop     ds
         pop     bp
-	}
+    }
 }
 
 void  bios_scroll_active_page_down(uint8_t nlines, uint8_t attr, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2) {
@@ -99,18 +99,18 @@ void  bios_scroll_active_page_down(uint8_t nlines, uint8_t attr, uint8_t x1, uin
         push    bp
         push    ds
 
-        mov		al, nlines
+        mov     al, nlines
         mov     bh, attr
         mov     cl, x1
         mov     ch, y1
         mov     dl, x2
         mov     dh, y2
-        mov		ah, BIOS_SCROLL_ACTIVE_PAGE_DOWN
-        int		BIOS_VIDEO_SERVICES
+        mov     ah, BIOS_SCROLL_ACTIVE_PAGE_DOWN
+        int     BIOS_VIDEO_SERVICES
 
-        pop 	ds
+        pop     ds
         pop     bp
-	}
+    }
 }
 
 /**
@@ -131,33 +131,33 @@ void  bios_scroll_active_page_down(uint8_t nlines, uint8_t attr, uint8_t x1, uin
 * with bit 7 of the requested mode (in AL) set to 1
 */
 void bios_get_video_state(bios_video_state_t* state) {
-	__asm {
-		.8086
-		push    di
-		push    es
-		push    bp
-		push 	ds
+    __asm {
+        .8086
+        push    di
+        push    es
+        push    bp
+        push    ds
 
-		mov	ah, BIOS_GET_CURRENT_VIDEO_STATE
-		int	BIOS_VIDEO_SERVICES
-		les	di, state
-		mov	es:[di], ah				; number of screen columns
-		mov	es:[di + 1], al			; video mode
-		mov	es:[di + 2], bh			; display page
+        mov ah, BIOS_GET_CURRENT_VIDEO_STATE
+        int BIOS_VIDEO_SERVICES
+        les di, state
+        mov es:[di], ah             ; number of screen columns
+        mov es:[di + 1], al         ; video mode
+        mov es:[di + 2], bh         ; display page
 
-		pop 	ds
-		pop     bp
-		pop     es
-		pop     di
-	}
+        pop     ds
+        pop     bp
+        pop     es
+        pop     di
+    }
 }
 
 
 
 /**
-* @brief	INT 10,12 - Video Subsystem Configuration (EGA/VGA)
+* @brief    INT 10,12 - Video Subsystem Configuration (EGA/VGA)
 * -----------------------------------------------------------------------------------------------------
-*			Sub-function: Return Video Configuration Information
+*           Sub-function: Return Video Configuration Information
 * -----------------------------------------------------------------------------------------------------
 * @details
 * AH = 12h
@@ -179,30 +179,32 @@ void bios_get_video_state(bios_video_state_t* state) {
 *
 *  @note If upon return from this call, BL>4, then must be running on a CGA or MDA (not an EGA or VGA).
 */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint8_t bios_return_video_configuration_information(bios_video_subsystem_config_t* config) {
-	__asm {
-		.8086
-		push    di
-		push    es
-		push    bp
-		push 	ds
+    __asm {
+        .8086
+        push    di
+        push    es
+        push    bp
+        push    ds
 
-		mov		ah, BIOS_VIDEO_SUBSYSTEM_CONFIGURATION
-		mov		bl, 10h						; return video configuration information
-		int		BIOS_VIDEO_SERVICES
-		les		di, config
-		mov		es:[di], bh					; color_mode(0 = colour, 1 = mono)
-		mov		es:[di + 1], bl				; EGA memory BL(0 = 64k, 2 = 128k, 2 = 192k, 3 = 256k)
-		mov		es:[di + 2], ch				; feature_bits(values of those RCA connectors)
-		mov		es:[di + 3], cl				; switch_settings
-		mov     al, bl
+        mov     ah, BIOS_VIDEO_SUBSYSTEM_CONFIGURATION
+        mov     bl, 10h                     ; return video configuration information
+        int     BIOS_VIDEO_SERVICES
+        les     di, config
+        mov     es:[di], bh                 ; color_mode(0 = colour, 1 = mono)
+        mov     es:[di + 1], bl             ; EGA memory BL(0 = 64k, 2 = 128k, 2 = 192k, 3 = 256k)
+        mov     es:[di + 2], ch             ; feature_bits(values of those RCA connectors)
+        mov     es:[di + 3], cl             ; switch_settings
+        mov     al, bl
 
-		pop 	ds
-		pop     bp
-		pop     es
-		pop     di
-	}
+        pop     ds
+        pop     bp
+        pop     es
+        pop     di
+    }
 }
+#pragma enable_message(107)
 
 /**
 * @brief INT 10,12 - Video Subsystem Configuration (EGA/VGA)
@@ -295,39 +297,41 @@ uint8_t bios_return_video_configuration_information(bios_video_subsystem_config_
 * @note Be sure to re-enable refresh when finished updating video memory.
 * -----------------------------------------------------------------------------------------------------
 */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint8_t bios_helper_video_subsystem_configuration(uint8_t request, uint8_t setting) {
-	__asm {
-		.8086
-		push    bp
-		push 	ds
+    __asm {
+        .8086
+        push    bp
+        push    ds
 
-		mov		ah, BIOS_VIDEO_SUBSYSTEM_CONFIGURATION
-		mov		bl, request
-		mov		al, setting
-		int		BIOS_VIDEO_SERVICES
+        mov     ah, BIOS_VIDEO_SUBSYSTEM_CONFIGURATION
+        mov     bl, request
+        mov     al, setting
+        int     BIOS_VIDEO_SERVICES
 
-		pop 	ds
-		pop     bp
-	}
+        pop     ds
+        pop     bp
+    }
 }
+#pragma enable_message(107)
 
 /**
 * @brief INT 10,12 - Video Subsystem Configuration (EGA/VGA)
 */
 uint8_t bios_video_subsystem_configuration(uint8_t request, uint8_t setting, bios_video_subsystem_config_t* config) {
-	switch (request) {
-	case BIOS_RETURN_VIDEO_CONFIGURATION_INFORMATION:	// the odd one out of the sub-functions
-		return bios_return_video_configuration_information(config);
-	case BIOS_SELECT_ALTERNATE_PRINT_SCREEN_ROUTINE:
-	case BIOS_SELECT_SCAN_LINES_FOR_ALPHANUMERIC_MODES:
-	case BIOS_SELECT_DEFAULT_PALETTE_LOADING:
-	case BIOS_CPU_ACCESS_TO_VIDEO_RAM:
-	case BIOS_GRAY_SCALE_SUMMING:
-	case BIOS_CURSOR_EMULATION:
-	case BIOS_PS2_VIDEO_DISPLAY_SWITCHING:
-	case BIOS_VIDEO_REFRESH_CONTROL:
-		return bios_helper_video_subsystem_configuration(request, setting);
-	default:
-		return 0;
-	}
+    switch (request) {
+    case BIOS_RETURN_VIDEO_CONFIGURATION_INFORMATION:   // the odd one out of the sub-functions
+        return bios_return_video_configuration_information(config);
+    case BIOS_SELECT_ALTERNATE_PRINT_SCREEN_ROUTINE:
+    case BIOS_SELECT_SCAN_LINES_FOR_ALPHANUMERIC_MODES:
+    case BIOS_SELECT_DEFAULT_PALETTE_LOADING:
+    case BIOS_CPU_ACCESS_TO_VIDEO_RAM:
+    case BIOS_GRAY_SCALE_SUMMING:
+    case BIOS_CURSOR_EMULATION:
+    case BIOS_PS2_VIDEO_DISPLAY_SWITCHING:
+    case BIOS_VIDEO_REFRESH_CONTROL:
+        return bios_helper_video_subsystem_configuration(request, setting);
+    default:
+        return 0;
+    }
 }

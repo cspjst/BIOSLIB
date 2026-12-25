@@ -36,18 +36,18 @@
 * at midnight CX:DX is zero
 */
 void  bios_read_system_clock(bios_ticks_since_midnight_t* ticks) {
-	__asm{
-		.8086
-		push    ds
+    __asm{
+        .8086
+        push    ds
 
-		mov		ah, BIOS_READ_SYSTEM_CLOCK_COUNTER
-		int		BIOS_CLOCK_SERVICES
-		lds		bx, ticks
-		mov		[bx], dx							; Intel is little endian
-		mov		[bx + 2],cx
+        mov     ah, BIOS_READ_SYSTEM_CLOCK_COUNTER
+        int     BIOS_CLOCK_SERVICES
+        lds     bx, ticks
+        mov     [bx], dx                            ; Intel is little endian
+        mov     [bx + 2],cx
 
-		pop     ds
-	}
+        pop     ds
+    }
 }
 
 /**
@@ -59,21 +59,23 @@ void  bios_read_system_clock(bios_ticks_since_midnight_t* ticks) {
 * CX:DX desired tick-count setting
 * on return:
 * AH    0
-* CF    (0) if no error		(1) on invalid setting
+* CF    (0) if no error     (1) on invalid setting
 */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 unsigned char bios_set_system_clock(bios_ticks_since_midnight_t ticks) {
     __asm {
-		.8086
-		push    ds
+        .8086
+        push    ds
 
-		mov		cx, dx                              ; watcall DX:AX = ticks
-		mov     dx, ax
-		xor     ax, ax                              ; AX = error 0 success
-		mov     ah, BIOS_SET_SYSTEM_CLOCK_COUNTER
-		int     BIOS_CLOCK_SERVICES
-		jnc		OK
-		mov		ax, 0FFh;                           ; flag an error
+        mov     cx, dx                              ; watcall DX:AX = ticks
+        mov     dx, ax
+        xor     ax, ax                              ; AX = error 0 success
+        mov     ah, BIOS_SET_SYSTEM_CLOCK_COUNTER
+        int     BIOS_CLOCK_SERVICES
+        jnc     OK
+        mov     ax, 0FFh;                           ; flag an error
 
 OK:     pop     ds
-	}
+    }
 }
+#pragma enable_message(107)

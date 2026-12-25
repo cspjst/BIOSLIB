@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "test_bios.h"
 
 #include <stdio.h>
@@ -30,9 +34,9 @@ void test_bios_memory() {
 
     // Sanity checks
     printf("\nSanity check: ");
-    if(base_memory > 0 && base_memory <= 640) {
+    if (base_memory > 0 && base_memory <= 640) {
         printf("PASS (within 0-640K range)\n");
-    } else if(base_memory > 640 && base_memory < 1024) {
+    } else if (base_memory > 640 && base_memory < 1024) {
         printf("WARNING: Unusual value (%u KB) - some systems report >640K\n", base_memory);
     } else {
         printf("FAIL: Impossible value (%u KB)\n", base_memory);
@@ -66,7 +70,7 @@ void test_bios_keys() {
         (flags & BIOS_KEY_CAPS_LOCK) ? "CAPS " : "",
         (flags & BIOS_KEY_INSERT) ? "INSERT " : "(none)");
 
-    while(1) {
+    while (1) {
         // Show status (non-blocking peek)
         bios_get_keystroke_status(&key_state);
 
@@ -81,10 +85,10 @@ void test_bios_keys() {
         printf("[%03d] ", key_count);
 
         // Show if it's a special or normal key
-        if(key.parts.ascii >= 32 && key.parts.ascii <= 126) {
+        if (key.parts.ascii >= 32 && key.parts.ascii <= 126) {
             // Printable ASCII
             printf("'%c' ", key.parts.ascii);
-        } else if(key.parts.ascii == 0) {
+        } else if (key.parts.ascii == 0) {
             // Special function key
             printf("(special) ");
         } else {
@@ -94,7 +98,7 @@ void test_bios_keys() {
 
         // Show scan code with name if known
         printf("scan=0x%02X ", key.parts.scan);
-        switch(key.parts.scan) {
+        switch (key.parts.scan) {
             case SCAN_ESC:      printf("(ESC)"); break;
             case SCAN_ENTER:    printf("(ENTER)"); break;
             case SCAN_BACKSPACE: printf("(BACKSPACE)"); break;
@@ -124,19 +128,19 @@ void test_bios_keys() {
 
         // Show shift state
         printf(" [");
-        if(flags & BIOS_KEY_RIGHT_SHIFT) printf("RSh ");
-        if(flags & BIOS_KEY_LEFT_SHIFT) printf("LSh ");
-        if(flags & BIOS_KEY_CTRL) printf("Ctrl ");
-        if(flags & BIOS_KEY_ALT) printf("Alt ");
-        if(flags & BIOS_KEY_SCROLL_LOCK) printf("ScrLk ");
-        if(flags & BIOS_KEY_NUM_LOCK) printf("NumLk ");
-        if(flags & BIOS_KEY_CAPS_LOCK) printf("Caps ");
-        if(flags & BIOS_KEY_INSERT) printf("Ins ");
-        if(flags == 0) printf("none");
+        if (flags & BIOS_KEY_RIGHT_SHIFT) printf("RSh ");
+        if (flags & BIOS_KEY_LEFT_SHIFT) printf("LSh ");
+        if (flags & BIOS_KEY_CTRL) printf("Ctrl ");
+        if (flags & BIOS_KEY_ALT) printf("Alt ");
+        if (flags & BIOS_KEY_SCROLL_LOCK) printf("ScrLk ");
+        if (flags & BIOS_KEY_NUM_LOCK) printf("NumLk ");
+        if (flags & BIOS_KEY_CAPS_LOCK) printf("Caps ");
+        if (flags & BIOS_KEY_INSERT) printf("Ins ");
+        if (flags == 0) printf("none");
         printf("]\n");
 
         // Help screen on F1
-        if(key.parts.scan == SCAN_F1) {
+        if (key.parts.scan == SCAN_F1) {
             printf("ESC: Quit\n");
             printf("F1:  Show this help\n");
             printf("F2:  Show status info\n");
@@ -144,14 +148,14 @@ void test_bios_keys() {
         }
 
         // Show status info on F2
-        if(key.parts.scan == SCAN_F2) {
+        if (key.parts.scan == SCAN_F2) {
             printf("Keys pressed: %d\n", key_count);
             printf("Key available flag: %d\n", key_state.pressed);
             printf("Flags register: 0x%02X\n", flags);
         }
 
         // Quit on ESC
-        if(key.parts.scan == SCAN_ESC) {
+        if (key.parts.scan == SCAN_ESC) {
             printf("\nTest complete. %d keys processed.\n", key_count);
             break;
         }
@@ -222,7 +226,7 @@ void test_bios_set_system_clock() {
     printf("  Setting ticks to 0... ");
     error = bios_set_system_clock(0);
 
-    if(error == 0) {
+    if (error == 0) {
         printf("PASS\n");
     } else {
         printf("FAIL (error=0x%02X)\n", error);
@@ -235,7 +239,7 @@ void test_bios_set_system_clock() {
     /* Restore original time */
     printf("  Restoring original time... ");
     error = bios_set_system_clock(original_ticks);
-    if(error == 0) {
+    if (error == 0) {
         printf("PASS\n");
     } else {
         printf("FAIL (error=0x%02X)\n", error);
@@ -250,7 +254,7 @@ void test_bios_scroll() {
 
     do {
         bios_wait_for_keystroke_and_read(&key);
-        switch(key.parts.scan) {
+        switch (key.parts.scan) {
             case SCAN_UP:
                 bios_scroll_active_page_up(1, BIOS_FG_LIGHT_GREY | BIOS_BG_RED, 20, 4, 60, 20);
                 break;
@@ -258,14 +262,14 @@ void test_bios_scroll() {
                 bios_scroll_active_page_down(1, BIOS_FG_LIGHT_GREY | BIOS_BG_BLUE, 18, 3, 62, 21);
                 break;
         }
-    } while(key.parts.scan != SCAN_ESC);
+    } while (key.parts.scan != SCAN_ESC);
 
     printf("BIOS scroll tests passed\n\n");
 }
 
 void test_bios_cls() {
     printf("\nclear screen?\n");
-    if(getchar() != 'y') return;
+    if (getchar() != 'y') return;
     bios_scroll_active_page_up(0, BIOS_FG_LIGHT_GREY | BIOS_BG_BLACK, 0, 0, 20, 10);
     bios_set_cursor_position(0, 0);
     printf("DONE\n");
