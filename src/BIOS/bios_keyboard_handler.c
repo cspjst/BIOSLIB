@@ -131,6 +131,9 @@ void bios_keyboard_handler_install() {
     __asm {
         .8086
         push    es
+        push    ds
+        mov     ax, seg old_keyboard        ; DS is scratch in Watcom, so it may point anywhere
+        mov     ds, ax                      ; DS -> our data
         // 1. hook the terminate address in the PSP
         mov     ah, 51h                     ; DOS get PSP
         int     21h
@@ -152,6 +155,7 @@ void bios_keyboard_handler_install() {
         mov     word ptr es:[24h], offset on_key
         mov     es:[26h], cs
         sti
+        pop     ds
         pop     es
     }
     installed = true;
@@ -163,6 +167,9 @@ bool bios_keyboard_handler_remove() {
     __asm {
         .8086
         push    es
+        push    ds
+        mov     ax, seg old_keyboard        ; DS is scratch in Watcom, so it may point anywhere
+        mov     ds, ax                      ; DS -> our data
         // 1. is INT 9 still ours?
         xor     ax, ax
         mov     es, ax                      ; ES -> interrupt table
@@ -189,6 +196,7 @@ bool bios_keyboard_handler_remove() {
         mov     es:[0Ch], ax
         mov     removed, 1
 DONE:   sti
+        pop     ds
         pop     es
     }
     if (!removed) return false;
@@ -201,10 +209,14 @@ DONE:   sti
 void bios_keyboard_next_frame() {
     __asm {
         .8086
+        push    ds
+        mov     ax, seg frame
+        mov     ds, ax                      ; DS -> our data
         cli                                 ; on_key mustn't see one word without the other
         add     word ptr frame, 1
         adc     word ptr frame + 2, 0
         sti
+        pop     ds
     }
 }
 
