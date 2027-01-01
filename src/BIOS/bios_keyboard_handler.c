@@ -15,6 +15,7 @@ typedef void (__far* handler_t)();
 static handler_t old_keyboard;          // INT 9 before us
 static handler_t old_terminate;         // where DOS was to go when the program ends
 static bool installed;
+static bool hooked;                     // on_terminate is in the chain
 static uint8_t last_code;
 static volatile uint8_t down[KEYS];
 
@@ -112,17 +113,15 @@ DONE:   pop     es
     }
 }
 
-void bios_keyboard_handler_install() {
-    if (installed) return;
-    memset((void*)down, 0, sizeof(down));
-    last_code = 0;
+// another library may hook the terminate address after us: then our hook has to stay, and does no harm
+static void hook_terminate() {
+    if (hooked) return;
     __asm {
         .8086
         push    es
         push    ds
-        mov     ax, seg old_keyboard        ; DS is scratch in Watcom, so it may point anywhere
+        mov     ax, seg old_terminate       ; DS is scratch in Watcom, so it may point anywhere
         mov     ds, ax                      ; DS -> our data
-        // 1. hook the terminate address in the PSP
         mov     ah, 51h                     ; DOS get PSP
         int     21h
         mov     es, bx                      ; ES -> PSP
@@ -132,7 +131,51 @@ void bios_keyboard_handler_install() {
         mov     word ptr old_terminate + 2, ax
         mov     word ptr es:[0Ah], offset on_terminate
         mov     es:[0Ch], cs
-        // 2. hook INT 9
+        pop     ds
+        pop     es
+    }
+    hooked = true;
+}
+
+static void unhook_terminate() {
+    uint8_t ours = 0;
+    __asm {
+        .8086
+        push    es
+        push    ds
+        mov     ax, seg old_terminate       ; DS is scratch in Watcom, so it may point anywhere
+        mov     ds, ax                      ; DS -> our data
+        mov     ah, 51h                     ; DOS get PSP
+        int     21h
+        mov     es, bx                      ; ES -> PSP
+        mov     ax, offset on_terminate
+        cmp     es:[0Ah], ax
+        jne     DONE
+        mov     ax, cs
+        cmp     es:[0Ch], ax
+        jne     DONE
+        mov     ax, word ptr old_terminate
+        mov     es:[0Ah], ax
+        mov     ax, word ptr old_terminate + 2
+        mov     es:[0Ch], ax
+        mov     ours, 1
+DONE:   pop     ds
+        pop     es
+    }
+    if (ours) hooked = false;
+}
+
+void bios_keyboard_handler_install() {
+    if (installed) return;
+    memset((void*)down, 0, sizeof(down));
+    last_code = 0;
+    hook_terminate();
+    __asm {
+        .8086
+        push    es
+        push    ds
+        mov     ax, seg old_keyboard        ; DS is scratch in Watcom, so it may point anywhere
+        mov     ds, ax                      ; DS -> our data
         xor     ax, ax
         mov     es, ax                      ; ES -> interrupt table
         cli
@@ -174,20 +217,13 @@ bool bios_keyboard_handler_remove() {
         mov     ax, word ptr old_keyboard + 2
         mov     es:[26h], ax
         sti
-        // 3. and the terminate address
-        mov     ah, 51h                     ; DOS get PSP
-        int     21h
-        mov     es, bx                      ; ES -> PSP
-        mov     ax, word ptr old_terminate
-        mov     es:[0Ah], ax
-        mov     ax, word ptr old_terminate + 2
-        mov     es:[0Ch], ax
         mov     removed, 1
 DONE:   sti
         pop     ds
         pop     es
     }
     if (!removed) return false;
+    unhook_terminate();
     installed = false;
     memset((void*)down, 0, sizeof(down));
     return true;

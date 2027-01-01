@@ -5,7 +5,7 @@
 ██╔══██╗██║██║   ██║╚════██║██║     ██║██╔══██╗
 ██████╔╝██║╚██████╔╝███████║███████╗██║██████╔╝
 ╚═════╝ ╚═╝ ╚═════╝ ╚══════╝╚══════╝╚═╝╚═════╝
- © Jeremy Simon Thornton 2024 v 0.11.0
+ © Jeremy Simon Thornton 2024 v 0.11.1
 ```
 # BIOSLIB
 C99/8086 library for the PC BIOS services: video, keyboard, clock and memory.
