@@ -2,7 +2,7 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
-## Handover (1 Jan 2027): a keyboard handler, 0.11.0
+## Handover (1 Jan 2027): a keyboard handler, 0.11.1
 
 - **`bios_keyboard_handler.h` / `.c` (Jeremy: "both, and put the handler in bioslib"; Claude wrote it at Jeremy's request):** an INT 9 handler, for ACTORLIB's keyboard mover. `bios_is_key_down` is held now. `bios_keyboard_flush` stops the BIOS buffer filling and beeping, unless the program reads the keys.
 - **Lean (Jeremy, 1 Jan: "lets keep it lean for now"):** 0.10.x also had `bios_is_key_pressed` (true once per press) and `bios_keyboard_next_frame`; removed in 0.11.0, as INT 16h does for most uses. What it did that INT 16h does not: no repeats while held, and several askers each get the answer. The code is in git, 7af27ec.
@@ -11,6 +11,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 - **No `conio.h`, `dos.h` or `i86.h` (Jeremy):** Claude's first version used them. The handler is now 8086 assembly, as the rest of the library.
 - **Checked in DOSBox-X (Claude, throwaway test):** return, `exit`, `_exit` and a failed assert all leave INT 9 as it was; checks of sent scan codes passed (held, repeats, two at once, AT prefixes). Not tested: Ctrl-Break, a divide error, 86Box, the XT.
 - **0.10.1 fixes a bad bug in 0.10.0 (Claude's):** `install`, `remove` and `next_frame` named our variables without loading DS. Watcom treats DS as scratch here (its own code uses `ss:`), so they wrote to whatever memory DS pointed at. It showed when ACTORLIB's keyboard mover hung. Any `__asm` that names a variable must load DS first. A disassembly scan of every library's .lib found no other case. Don't use 0.10.0.
+- **0.11.1 shares the terminate address:** `remove` put back the address it had saved, which would have cut out MOUSELIB's `mouse_handler` if that was installed later. Now it only does so if the address is still ours; otherwise its hook stays in the chain, and does nothing.
 - **To try by hand:** `test_bios_keyboard_handler`, which `main.c` runs at present in place of `test_bios`.
 - **Approved by Jeremy, released, and vendored in ACTORLIB** (1 Jan 2027). The other libraries still vendor 0.9.2.
 
