@@ -17,8 +17,6 @@ static handler_t old_terminate;         // where DOS was to go when the program 
 static bool installed;
 static uint8_t last_code;
 static volatile uint8_t down[KEYS];
-static volatile uint32_t pressed_in[KEYS];      // the frame each key last went down in
-static volatile uint32_t frame;                 // 32 bits, as 16 would come round again in 18 minutes
 
 /**
  * INT 9: note the key, then go on to the old handler, which still finds the scan code at port 60h
@@ -57,15 +55,7 @@ static void __declspec(naked) __far on_key() {
         // 3. up or down?
 KEY:    test    al, 80h
         jnz     UP
-        cmp     byte ptr down[bx], 0
-        jne     DONE                        ; down already, so only repeating
-        mov     byte ptr down[bx], 1
-        shl     bx, 1                       ; BX dword pointer
-        shl     bx, 1
-        mov     ax, word ptr frame          ; stamp it with this frame
-        mov     word ptr pressed_in[bx], ax
-        mov     ax, word ptr frame + 2
-        mov     word ptr pressed_in[bx + 2], ax
+        mov     byte ptr down[bx], 1        ; and again each time it repeats
         jmp     DONE
 UP:     mov     byte ptr down[bx], 0
         // 4. on to the old handler
@@ -125,8 +115,6 @@ DONE:   pop     es
 void bios_keyboard_handler_install() {
     if (installed) return;
     memset((void*)down, 0, sizeof(down));
-    memset((void*)pressed_in, 0, sizeof(pressed_in));
-    frame = 2;                              // so that 0 is never the last frame
     last_code = 0;
     __asm {
         .8086
@@ -202,30 +190,11 @@ DONE:   sti
     if (!removed) return false;
     installed = false;
     memset((void*)down, 0, sizeof(down));
-    memset((void*)pressed_in, 0, sizeof(pressed_in));
     return true;
-}
-
-void bios_keyboard_next_frame() {
-    __asm {
-        .8086
-        push    ds
-        mov     ax, seg frame
-        mov     ds, ax                      ; DS -> our data
-        cli                                 ; on_key mustn't see one word without the other
-        add     word ptr frame, 1
-        adc     word ptr frame + 2, 0
-        sti
-        pop     ds
-    }
 }
 
 bool bios_is_key_down(bios_keyboard_scan_code_t key) {
     return down[key];
-}
-
-bool bios_is_key_pressed(bios_keyboard_scan_code_t key) {
-    return pressed_in[key] == frame - 1;
 }
 
 void bios_keyboard_flush() {
