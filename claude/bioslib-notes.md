@@ -2,6 +2,18 @@
 
 Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/claude-agreement.md` first.
 
+## Handover (1 Jan 2027): a keyboard handler, 0.10.0
+
+- **`bios_keyboard_handler.h` / `.c` (Jeremy: "both, and put the handler in bioslib"; Claude wrote it at Jeremy's request):** an INT 9 handler, for ACTORLIB's planned keyboard mover. `bios_is_key_down` is held now; `bios_is_key_pressed` is went down during the last frame. `bios_keyboard_next_frame` once a frame, `bios_keyboard_flush` to stop the BIOS buffer filling and beeping.
+- **Keys still reach the BIOS,** so INT 16h works as before.
+- **Cheap per frame:** the handler stamps each press with the frame number, so nothing is copied or cleared each frame.
+- **Removal:** hooks the terminate address in the PSP (offset 0Ah), which DOS jumps to however a program ends. `atexit` and INT 23h were tried first, and a failed `assert` got past both. This is the library's one use of DOS (INT 21h, function 51h, for the PSP).
+- **No `conio.h`, `dos.h` or `i86.h` (Jeremy):** Claude's first version used them. The handler is now 8086 assembly, as the rest of the library.
+- **Checked in DOSBox-X (Claude, throwaway test):** return, `exit`, `_exit` and a failed assert all leave INT 9 as it was; 22 checks of sent scan codes passed (held, repeats, two at once, quick taps, AT prefixes). Not tested: Ctrl-Break, a divide error, 86Box, the XT.
+- **To try by hand:** `test_bios_keyboard_handler`, which `main.c` runs at present in place of `test_bios`.
+- **Approved by Jeremy, released, and vendored in ACTORLIB** (1 Jan 2027). The other libraries still vendor 0.9.2.
+- **Next:** in ACTORLIB, the keyboard mover (https://trello.com/c/7qnIJotU).
+
 ## Audit (24 Dec 2026)
 
 Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); committed 25 Dec.
